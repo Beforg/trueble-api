@@ -10,11 +10,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import unipampa.trueble.api.dto.AlunoListaFinalizadaResponseDTO;
 import unipampa.trueble.api.dto.ListaDeQuestoesRequestDTO;
 import unipampa.trueble.api.dto.ListaDeQuestoesResponseDTO;
 import unipampa.trueble.api.dto.ListaQuestaoRequestDTO;
 import unipampa.trueble.api.dto.QuestaoResponseDTO;
 import unipampa.trueble.api.services.ListaDeQuestoesService;
+import unipampa.trueble.api.services.RespostaAlunoService;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,9 +26,18 @@ import java.util.UUID;
 public class ListaDeQuestoesController {
 
     private final ListaDeQuestoesService listaDeQuestoesService;
+    private final RespostaAlunoService respostaAlunoService;
 
-    public ListaDeQuestoesController(ListaDeQuestoesService listaDeQuestoesService) {
+    public ListaDeQuestoesController(ListaDeQuestoesService listaDeQuestoesService,
+                                     RespostaAlunoService respostaAlunoService) {
         this.listaDeQuestoesService = listaDeQuestoesService;
+        this.respostaAlunoService = respostaAlunoService;
+    }
+
+    @GetMapping("/aluno/finalizados")
+    public ResponseEntity<List<AlunoListaFinalizadaResponseDTO>> listarFinalizadas(
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(respostaAlunoService.listarFinalizadas(jwt));
     }
 
     @PostMapping

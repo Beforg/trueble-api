@@ -10,6 +10,7 @@ import unipampa.trueble.api.dto.RespostaAlunoRequestDTO;
 import unipampa.trueble.api.dto.RespostaAlunoResponseDTO;
 import unipampa.trueble.api.services.RespostaAlunoService;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,6 +23,13 @@ public class RespostaAlunoController {
         this.respostaAlunoService = respostaAlunoService;
     }
 
+    @GetMapping
+    public ResponseEntity<List<RespostaAlunoResponseDTO>> listarRespostas(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID listaId) {
+        return ResponseEntity.ok(respostaAlunoService.listarRespostas(jwt, listaId));
+    }
+
     @PostMapping
     public ResponseEntity<RespostaAlunoResponseDTO> criarResposta(
             @AuthenticationPrincipal Jwt jwt,
@@ -29,5 +37,13 @@ public class RespostaAlunoController {
             @RequestBody @Valid RespostaAlunoRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(respostaAlunoService.criarResposta(jwt, listaId, dto));
+    }
+
+    @PostMapping("/finalizar")
+    public ResponseEntity<Void> finalizarLista(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID listaId) {
+        respostaAlunoService.finalizarLista(jwt, listaId);
+        return ResponseEntity.noContent().build();
     }
 }
