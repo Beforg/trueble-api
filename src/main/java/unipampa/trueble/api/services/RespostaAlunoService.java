@@ -8,6 +8,7 @@ import unipampa.trueble.api.domain.AlunoLista;
 import unipampa.trueble.api.domain.ListaDeQuestoes;
 import unipampa.trueble.api.domain.Questao;
 import unipampa.trueble.api.domain.RespostaAluno;
+import unipampa.trueble.api.dto.AlunoListaFinalizadaResponseDTO;
 import unipampa.trueble.api.dto.RespostaAlunoRequestDTO;
 import unipampa.trueble.api.dto.RespostaAlunoResponseDTO;
 import unipampa.trueble.api.enums.StatusLista;
@@ -96,6 +97,18 @@ public class RespostaAlunoService {
         return respostaAlunoRepository.findByAlunoIdAndListaId(alunoId, listaId)
                 .stream()
                 .map(RespostaAlunoResponseDTO::new)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AlunoListaFinalizadaResponseDTO> listarFinalizadas(Jwt jwt) {
+        UUID alunoId = UUID.fromString(jwt.getSubject());
+        return alunoListaRepository.findByAlunoIdAndStatus(alunoId, StatusLista.FINALIZADO)
+                .stream()
+                .map(al -> new AlunoListaFinalizadaResponseDTO(
+                        al,
+                        listaQuestaoRepository.countByListaId(al.getLista().getId())
+                ))
                 .toList();
     }
 
